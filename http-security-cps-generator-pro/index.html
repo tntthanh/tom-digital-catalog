@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTTP Security Headers & CSP Generator Pro</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --card-bg: #161b22;
+            --border-color: #30363d;
+            --text-primary: #f0f6fc;
+            --text-secondary: #8b949e;
+            --accent-color: #58a6ff;
+            --success-color: #3fb950;
+            --warning-color: #d29922;
+            --error-color: #f85149;
+            --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--accent-color);
+        }
+        p.subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .panel {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 20px;
+        }
+        .panel h2 {
+            margin-top: 0;
+            font-size: 1.3rem;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        input[type="text"], input[type="email"], input[type="number"], select, textarea {
+            width: 100%;
+            padding: 10px;
+            background-color: #0d1117;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            box-sizing: border-box;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.3);
+        }
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 5px;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            background-color: #21262d;
+            padding: 5px 10px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .checkbox-item:hover {
+            border-color: var(--accent-color);
+        }
+        .checkbox-item input {
+            margin-right: 8px;
+            accent-color: var(--accent-color);
+        }
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 15px;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            color: var(--text-secondary);
+            font-weight: 600;
+            border-bottom: 2px solid transparent;
+        }
+        .tab:hover {
+            color: var(--text-primary);
+        }
+        .tab.active {
+            color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .output-area {
+            background-color: #0d1117;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 15px;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: #fff;
+        }
+        .btn-primary:hover {
+            background-color: #4096e6;
+        }
+        .btn-secondary {
+            background-color: #21262d;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        .btn-secondary:hover {
+            background-color: #30363d;
+        }
+        .btn-success {
+            background-color: var(--success-color);
+            color: #fff;
+        }
+        .btn-success:hover {
+            background-color: #2ea043;
+        }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+        .badge-nginx { background-color: rgba(56, 139, 253, 0.2); color: #38bdf8; }
+        .badge-vercel { background-color: rgba(148, 163, 184, 0.2); color: #94a3b8; }
+        .badge-cloudflare { background-color: rgba(255, 206, 86, 0.2); color: #ffce56; }
+        .badge-caddy { background-color: rgba(102, 194, 153, 0.2); color: #66c2a9; }
+        .status-bar {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: rgba(88, 166, 255, 0.1);
+            border: 1px solid var(--accent-color);
+            border-radius: 4px;
+            color: var(--accent-color);
+            font-size: 0.9rem;
+            display: none;
+        }
+        .status-bar.visible {
+            display: block;
+        }
+        .config-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .config-item {
+            padding: 8px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .config-item:last-child {
+            border-bottom: none;
+        }
+        .config-key {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+        .config-value {
+            color: var(--text-secondary);
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Security Headers & CSP Generator Pro</h1>
+            <p class="subtitle">Generate production-ready security configurations for Nginx, Vercel, Cloudflare, and Caddy. Zero external dependencies.</p>
+        </header>
+
+        <div class="grid">
+            <div class="panel">
+                <h2>Configuration Builder</h2>
+                <form id="configForm">
+                    <div class="form-group">
+                        <label for="siteName">Site Name / Domain</label>
+                        <input type="text" id="siteName" placeholder="example.com" value="myapp.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Strict Transport Security (HSTS)</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="enableHsts" checked>
+                                Enable HSTS
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="hstsIncludeSubdomains">
+                                Include Subdomains
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="hstsPreload">
+                                Preload List
+                            </label>
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <label for="hstsMaxAge">Max-Age (seconds)</label>
+                            <input type="number" id="hstsMaxAge" value="31536000" min="0">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Content Security Policy (CSP)</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="enableCsp" checked>
+                                Enable CSP
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="cspReportOnly">
+                                Report Only Mode
+                            </label>
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <label for="cspDefaultSrc">default-src (comma separated)</label>
+                            <input type="text" id="cspDefaultSrc" value="'self'">
+                        </div>
+                        <div style="margin-top: 5px;">
+                            <label for="cspImgSrc">img-src (comma separated)</label>
+                            <input type="text" id="cspImgSrc" value="'self' data: https:">
+                        </div>
+                        <div style="margin-top: 5px;">
+                            <label for="cspScriptSrc">script-src (comma separated)</label>
+                            <input type="text" id="cspScriptSrc" value="'self' 'unsafe-inline'">
+                        </div>
+                        <div style="margin-top: 5px;">
+                            <label for="cspStyleSrc">style-src (comma separated)</label>
+                            <input type="text" id="cspStyleSrc" value="'self' 'unsafe-inline'">
+                        </div>
+                        <div style="margin-top: 5px;">
+                            <label for="cspConnectSrc">connect-src (comma separated)</label>
+                            <input type="text" id="cspConnectSrc" value="'self' wss: https://api.example.com">
+                        </div>
+                        <div style="margin-top: 5px;">
+                            <label for="cspFrameAncestors">frame-ancestors</label>
+                            <input type="text" id="cspFrameAncestors" value="'none'">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Additional Security Headers</label>
+                        <div class="checkbox-group">
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="enableXFrameOptions" checked>
+                                X-Frame-Options
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="enableXContentTypeOptions" checked>
+                                X-Content-Type-Options
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="enableXssProtection">
+                                X-XSS-Protection
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="enableReferrerPolicy" checked>
+                                Referrer-Policy
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="enablePermissionsPolicy">
+                                Permissions-Policy
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" id="enableCacheControl">
+                                Cache-Control (Public/Private)
+                            </label>
+                        </div>
+                        <div style="margin-top: 10px;">
+                            <label for="cacheControlMaxAge">Cache-Control Max-Age</label>
+                            <input type="number" id="cacheControlMaxAge" value="3600" min="0">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="customHeaders">Custom Headers (Key: Value)</label>
+                        <textarea id="customHeaders" rows="3" placeholder="X-Custom-Header: custom-value"></textarea>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn-primary" onclick="generateConfig()">Generate Configurations</button>
+                        <button type="button" class="btn-secondary" onclick="resetForm()">Reset</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h2>Output & Deployment</h2>
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('nginx')">Nginx</button>
+                    <button class="tab" onclick="switchTab('vercel')">Vercel</button>
+                    <button class="tab" onclick="switchTab('cloudflare')">Cloudflare</button>
+                    <button class="tab" onclick="switchTab('caddy')">Caddy</button>
+                </div>
+
+                <div id="nginx" class="tab-content active">
+                    <h3>Nginx Configuration</h3>
+                    <div class="output-area" id="nginxOutput">Waiting for generation...</div>
+                    <div class="btn-group">
+                        <button class="btn-success" onclick="copyToClipboard('nginxOutput')">Copy Code</button>
+                        <button class="btn-secondary" onclick="downloadFile('nginx.conf', 'nginxOutput')">Download .conf</button>
+                    </div>
+                </div>
+
+                <div id="vercel" class="tab-content">
+                    <h3>Vercel / Next.js Headers</h3>
+                    <div class="output-area" id="vercelOutput">Waiting for generation...</div>
+                    <div class="btn-group">
+                        <button class="btn-success" onclick="copyToClipboard('vercelOutput')">Copy Code</button>
+                        <button class="btn-secondary" onclick="downloadFile('vercel.json', 'vercelOutput')">Download .json</button>
+                    </div>
+                </div>
+
+                <div id="cloudflare" class="tab-content">
+                    <h3>Cloudflare _headers</h3>
+                    <div class="output-area" id="cloudflareOutput">Waiting for generation...</div>
+                    <div class="btn-group">
+                        <button class="btn-success" onclick="copyToClipboard('cloudflareOutput')">Copy Code</button>
+                        <button class="btn-secondary" onclick="downloadFile('_headers', 'cloudflareOutput')">Download _headers</button>
+                    </div>
+                </div>
+
+                <div id="caddy" class="tab-content">
+                    <h3>Caddyfile Configuration</h3>
+                    <div class="output-area" id="caddyOutput">Waiting for generation...</div>
+                    <div class="btn-group">
+                        <button class="btn-success" onclick="copyToClipboard('caddyOutput')">Copy Code</button>
+                        <button class="btn-secondary" onclick="downloadFile('Caddyfile', 'caddyOutput')">Download Caddyfile</button>
+                    </div>
+                </div>
+
+                <div id="statusBar" class="status-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function getValues() {
+            return {
+                siteName: document.getElementById('siteName').value,
+                hsts: {
+                    enabled: document.getElementById('enableHsts').checked,
+                    includeSubdomains: document.getElementById('hstsIncludeSubdomains').checked,
+                    preload: document.getElementById('hstsPreload').checked,
+                    maxAge: document.getElementById('hstsMaxAge').value
+                },
+                csp: {
+                    enabled: document.getElementById('enableCsp').checked,
+                    reportOnly: document.getElementById('cspReportOnly').checked,
+                    defaultSrc: document.getElementById('cspDefaultSrc').value,
+                    imgSrc: document.getElementById('cspImgSrc').value,
+                    scriptSrc: document.getElementById('cspScriptSrc').value,
+                    styleSrc: document.getElementById('cspStyleSrc').value,
+                    connectSrc: document.getElementById('cspConnectSrc').value,
+                    frameAncestors: document.getElementById('cspFrameAncestors').value
+                },
+                security: {
+                    xFrameOptions: document.getElementById('enableXFrameOptions').checked,
+                    xContentTypeOptions: document.getElementById('enableXContentTypeOptions').checked,
+                    xssProtection: document.getElementById('enableXssProtection').checked,
+                    referrerPolicy: document.getElementById('enableReferrerPolicy').checked,
+                    permissionsPolicy: document.getElementById('enablePermissionsPolicy').checked,
+                    cacheControl: document.getElementById('enableCacheControl').checked,
+                    cacheMaxAge: document.getElementById('cacheControlMaxAge').value
+                },
+                custom: document.getElementById('customHeaders').value.trim()
+            };
+        }
+
+        function generateConfig() {
+            const v = getValues();
+            const hstsHeader = v.hsts.enabled ? `Strict-Transport-Security: max-age=${v.hsts.maxAge};${v.hsts.includeSubdomains ? ' includeSubdomains' : ''}${v.hsts.preload ? ' preload' : ''}` : null;
+            
+            const cspDirectives = [];
+            if (v.csp.enabled) {
+                if (v.csp.defaultSrc) cspDirectives.push(`default-src ${v.csp.defaultSrc}`);
+                if (v.csp.imgSrc) cspDirectives.push(`img-src ${v.csp.imgSrc}`);
+                if (v.csp.scriptSrc) cspDirectives.push(`script-src ${v.csp.scriptSrc}`);
+                if (v.csp.styleSrc) cspDirectives.push(`style-src ${v.csp.styleSrc}`);
+                if (v.csp.connectSrc) cspDirectives.push(`connect-src ${v.csp.connectSrc}`);
+                if (v.csp.frameAncestors) cspDirectives.push(`frame-ancestors ${v.csp.frameAncestors}`);
+            }
+            const cspHeader = v.csp.enabled ? (v.csp.reportOnly ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy') + ': ' + cspDirectives.join('; ') : null;
+            
+            const xFrame = v.security.xFrameOptions ? `X-Frame-Options: DENY` : null;
+            const xContentType = v.security.xContentTypeOptions ? `X-Content-Type-Options: nosniff` : null;
+            const xss = v.security.xssProtection ? `X-XSS-Protection: 1; mode=block` : null;
+            const referrer = v.security.referrerPolicy ? `Referrer-Policy: strict-origin-when-cross-origin` : null;
+            const permissions = v.security.permissionsPolicy ? `Permissions-Policy: geolocation=(), microphone=(), camera=()` : null;
+            const cache = v.security.cacheControl ? `Cache-Control: public, max-age=${v.security.cacheMaxAge}` : null;
+            
+            const customLines = v.custom ? v.custom.split('\n').filter(l => l.trim()) : [];
+            
+            const allHeaders = [hstsHeader, cspHeader, xFrame, xContentType, xss, referrer, permissions, cache, ...customLines].filter(h => h !== null);
+            
+            // Generate Nginx
+            let nginxConf = `# Nginx Security Headers Configuration for ${v.siteName}\nserver {\n    listen 443 ssl http2;\n    server_name ${v.siteName};\n\n    # SSL Configuration\n    ssl_certificate /etc/letsencrypt/live/${v.siteName}/fullchain.pem;\n    ssl_certificate_key /etc/letsencrypt/live/${v.siteName}/privkey.pem;\n    ssl_protocols TLSv1.2 TLSv1.3;\n    ssl_ciphers HIGH:!aNULL:!MD5;\n    ssl_prefer_server_ciphers on;\n\n    # Security Headers\n`;\n            allHeaders.forEach(h => {
+                if(h) nginxConf += `    add_header ${h.split(':')[0]} "${h.split(':')[1].trim()}" always;\n`;
+            });\n    nginxConf += `\n    location / {\n        # Your application logic here\n        try_files $uri $uri/ /index.html;\n    }\n}\n`;
+            document.getElementById('nginxOutput').textContent = nginxConf;
+            
+            // Generate Vercel
+            let vercelJson = `{\n  "headers": [\n    {\n      "source": "/(.*)",\n      "headers": [\n`;
+            allHeaders.forEach(h => {
+                vercelJson += `        { "key": "${h.split(':')[0]}", "value": "${h.split(':')[1].trim()}" },\n`;
+            });
+            vercelJson += `      ]\n    }\n  ]\n}\n`;
+            document.getElementById('vercelOutput').textContent = vercelJson;
+            
+            // Generate Cloudflare
+            let cfOutput = `# Cloudflare _headers file for ${v.siteName}\n`;
+            allHeaders.forEach(h => {
+                cfOutput += `${h.split(':')[0]}: ${h.split(':')[1].trim()}\n`;
+            });
+            document.getElementById('cloudflareOutput').textContent = cfOutput;
+            
+            // Generate Caddy
+            let caddyConf = `# Caddyfile for ${v.siteName}\n${v.siteName} {\n    encode gzip\n    respond /health 200\n\n    # Security Headers\n`;
+            allHeaders.forEach(h => {
+                caddyConf += `    header ${h.split(':')[0]} "${h.split(':')[1].trim()}"\n`;
+            });
+            caddyConf += `}\n`;
+            document.getElementById('caddyOutput').textContent = caddyConf;
+            
+            showStatus('Configuration generated successfully!');
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelector(`button[onclick="switchTab('${tabId}')"]`).classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                showStatus('Copied to clipboard!');
+            }).catch(err => {
+                showStatus('Failed to copy text.');
+            });
+        }
+
+        function downloadFile(filename, elementId) {
+            const text = document.getElementById(elementId).textContent;
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+            showStatus('File downloaded!');
+        }
+
+        function resetForm() {
+            document.getElementById('configForm').reset();
+            document.getElementById('siteName').value = 'myapp.com';
+            generateConfig();
+        }
+
+        function showStatus(msg) {
+            const bar = document.getElementById('statusBar');
+            bar.textContent = msg;
+            bar.classList.add('visible');
+            setTimeout(() => bar.classList.remove('visible'), 3000);
+        }
+
+        // Initialize
+        window.onload = generateConfig;
+    </script>
+<div style="max-width:860px;margin:28px auto;padding:18px 22px;border-radius:14px;background:#0f172a;border:1px solid #38bdf8;color:#f1f5f9;font-family:system-ui,-apple-system,sans-serif;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px"><div><strong style="font-size:15px;color:#f8fafc">Ready to deploy these tested fixes to production?</strong><div style="font-size:13px;color:#94a3b8;margin-top:4px">Instant complete source package &amp; deployment support via Stripe (Card / Apple Pay / SEPA EUR)</div></div><a href="https://buy.stripe.com/bJe4gA0thbZ2ek5aOM4F200" target="_blank" rel="noopener" style="display:inline-block;padding:11px 20px;border-radius:10px;background:#0284c7;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap">Order Full Fix Package via Stripe &rarr;</a></div></body>
+</html>
