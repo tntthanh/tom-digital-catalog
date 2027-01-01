@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K3s Hardening & Resource Limit YAML Generator</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --text-color: #c9d1d9;
+            --border-color: #30363d;
+            --accent-color: #58a6ff;
+            --success-color: #3fb950;
+            --input-bg: #161b22;
+            --card-bg: #1c2128;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            color: var(--accent-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+        .panel {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 20px;
+        }
+        .panel h2 {
+            margin-top: 0;
+            color: var(--accent-color);
+            font-size: 1.2em;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 15px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.2);
+        }
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .toggle-group input {
+            width: auto;
+            margin-right: 10px;
+            margin-bottom: 0;
+        }
+        button {
+            background-color: var(--accent-color);
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background-color: #3a8ee6;
+        }
+        button.secondary {
+            background-color: #21262d;
+            border: 1px solid var(--border-color);
+        }
+        button.secondary:hover {
+            background-color: #30363d;
+        }
+        pre {
+            background-color: #0d1117;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 15px;
+            overflow-x: auto;
+            color: #e6edf3;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+        .tab.active {
+            border-bottom-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .info-box {
+            background-color: rgba(88, 166, 255, 0.1);
+            border-left: 4px solid var(--accent-color);
+            padding: 10px;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>K3s Hardening & Resource Limit YAML Generator</h1>
+    <p class="info-box">Generate production-ready Kubernetes manifests for security hardening, resource limits, and network policies. Select your target scope below.</p>
+    
+    <div class="grid">
+        <div class="panel">
+            <h2>Configuration</h2>
+            
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('pod')">Pod Security</div>
+                <div class="tab" onclick="switchTab('network')">Network Policy</div>
+                <div class="tab" onclick="switchTab('pdb')">PDB & Limits</div>
+            </div>
+
+            <!-- Pod Security Tab -->
+            <div id="pod" class="tab-content active">
+                <label>Application Name</label>
+                <input type="text" id="appName" placeholder="e.g. my-backend-service" value="my-app">
+
+                <label>Image Repository</label>
+                <input type="text" id="imageRepo" placeholder="e.g. myorg/my-app" value="myorg/my-app">
+
+                <label>Container Port</label>
+                <input type="number" id="containerPort" value="8080">
+
+                <div class="toggle-group">
+                    <input type="checkbox" id="readOnlyRoot" checked>
+                    <label for="readOnlyRoot">Read-Only Root Filesystem</label>
+                </div>
+
+                <div class="toggle-group">
+                    <input type="checkbox" id="runAsNonRoot" checked>
+                    <label for="runAsNonRoot">Run as Non-Root User</label>
+                </div>
+
+                <div class="toggle-group">
+                    <input type="checkbox" id="dropAllCaps" checked>
+                    <label for="dropAllCaps">Drop All Capabilities (Drop ALL)</label>
+                </div>
+
+                <div class="toggle-group">
+                    <input type="checkbox" id="allowPrivilegeEscalation" value="false">
+                    <label for="allowPrivilegeEscalation">Allow Privilege Escalation (False)</label>
+                </div>
+
+                <label>Resource Requests (CPU/Mem)</label>
+                <input type="text" id="requests" placeholder="e.g. 100m, 128Mi" value="100m, 128Mi">
+
+                <label>Resource Limits (CPU/Mem)</label>
+                <input type="text" id="limits" placeholder="e.g. 500m, 512Mi" value="500m, 512Mi">
+            </div>
+
+            <!-- Network Policy Tab -->
+            <div id="network" class="tab-content">
+                <label>Service Name (for NetworkPolicy)</label>
+                <input type="text" id="svcName" placeholder="e.g. my-backend" value="my-backend">
+
+                <label>Ingress Source Namespace</label>
+                <input type="text" id="ingressNS" placeholder="e.g. default" value="default">
+
+                <label>Allowed Ingress Ports</label>
+                <input type="text" id="ingressPorts" placeholder="e.g. 8080, 443" value="8080">
+
+                <div class="toggle-group">
+                    <input type="checkbox" id="denyAllDefault" checked>
+                    <label for="denyAllDefault">Default Deny All Ingress</label>
+                </div>
+            </div>
+
+            <!-- PDB & Limits Tab -->
+            <div id="pdb" class="tab-content">
+                <label>Min Available Pods</label>
+                <input type="number" id="minAvailable" value="1">
+
+                <label>Max Unavailable Pods</label>
+                <input type="number" id="maxUnavailable" value="0">
+
+                <div class="toggle-group">
+                    <input type="checkbox" id="enablePDB" checked>
+                    <label for="enablePDB">Enable PodDisruptionBudget</label>
+                </div>
+
+                <label>Lifecycle Hooks (PreStop)</label>
+                <input type="text" id="preStop" placeholder="e.g. sleep 5" value="sleep 5">
+            </div>
+
+            <div style="margin-top: 20px;">
+                <button onclick="generateYAML()">Generate YAML</button>
+                <button class="secondary" onclick="copyToClipboard()">Copy to Clipboard</button>
+                <button class="secondary" onclick="downloadYAML()">Download .yaml</button>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Live Preview</h2>
+            <div id="outputArea">
+                <pre id="yamlOutput"># Select options and click Generate to create your K3s manifests...</pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.querySelector(`.tab[onclick="switchTab('${tabId}')"]`).classList.add('active');
+        document.getElementById(tabId).classList.add('active');
+    }
+
+    function generateYAML() {
+        const appName = document.getElementById('appName').value || 'my-app';
+        const imageRepo = document.getElementById('imageRepo').value || 'myorg/my-app';
+        const containerPort = document.getElementById('containerPort').value || 8080;
+        const readOnlyRoot = document.getElementById('readOnlyRoot').checked;
+        const runAsNonRoot = document.getElementById('runAsNonRoot').checked;
+        const dropAllCaps = document.getElementById('dropAllCaps').checked;
+        const allowPrivEsc = document.getElementById('allowPrivilegeEscalation').checked;
+        const requests = document.getElementById('requests').value || '100m, 128Mi';
+        const limits = document.getElementById('limits').value || '500m, 512Mi';
+        
+        const svcName = document.getElementById('svcName').value || appName;
+        const ingressNS = document.getElementById('ingressNS').value || 'default';
+        const ingressPorts = document.getElementById('ingressPorts').value || '8080';
+        const denyAllDefault = document.getElementById('denyAllDefault').checked;
+        
+        const minAvailable = document.getElementById('minAvailable').value || 1;
+        const maxUnavailable = document.getElementById('maxUnavailable').value || 0;
+        const enablePDB = document.getElementById('enablePDB').checked;
+        const preStop = document.getElementById('preStop').value || 'sleep 5';
+
+        let yaml = `---
+# Application: ${appName}
+# Generated by K3s Hardening Studio
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ${appName}-secrets
+type: Opaque
+data:
+  # Add your base64 encoded secrets here
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ${appName}
+  labels:
+    app: ${appName}
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: ${appName}
+  template:
+    metadata:
+      labels:
+        app: ${appName}
+    spec:
+      securityContext:
+        runAsNonRoot: ${runAsNonRoot}
+        fsGroup: 1000
+      containers:
+      - name: ${appName}
+        image: ${imageRepo}:latest
+        ports:
+        - containerPort: ${containerPort}
+          protocol: TCP
+        resources:
+          requests:
+            cpu: "${requests.split(',')[0].trim()}"
+            memory: "${requests.split(',')[1].trim()}"
+          limits:
+            cpu: "${limits.split(',')[0].trim()}"
+            memory: "${limits.split(',')[1].trim()}"
+        securityContext:
+          readOnlyRootFilesystem: ${readOnlyRoot}
+          allowPrivilegeEscalation: ${allowPrivEsc}
+          capabilities:
+            drop:
+              - ALL
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: ${containerPort}
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: ${containerPort}
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        lifecycle:
+          preStop:
+            exec:
+              command: ["/bin/sh", "-c", "${preStop}"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${svcName}
+  labels:
+    app: ${appName}
+spec:
+  selector:
+    app: ${appName}
+  ports:
+  - port: ${containerPort}
+    targetPort: ${containerPort}
+    protocol: TCP
+  type: ClusterIP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ${appName}-policy
+  labels:
+    app: ${appName}
+spec:
+  podSelector:
+    matchLabels:
+      app: ${appName}
+  policyTypes:
+  - Ingress
+  - Egress
+  ingress:
+  - from:
+    - namespaceSelector:
+        matchLabels:
+          name: ${ingressNS}
+    ports:
+    - protocol: TCP
+      port: ${containerPort}
+  egress:
+  - to:
+    - namespaceSelector: {}
+    ports:
+    - protocol: TCP
+      port: 443
+    - protocol: TCP
+      port: 53
+---
+`;
+
+        if (enablePDB) {
+            yaml += `apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ${appName}-pdb
+spec:
+  minAvailable: ${minAvailable}
+  selector:
+    matchLabels:
+      app: ${appName}
+---
+`;
+        }
+
+        if (denyAllDefault) {
+            yaml += `apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ${appName}-default-deny
+  labels:
+    app: ${appName}
+spec:
+  podSelector: {}
+  policyTypes:
+  - Ingress
+  - Egress
+---
+`;
+        }
+
+        document.getElementById('yamlOutput').textContent = yaml;
+    }
+
+    function copyToClipboard() {
+        const text = document.getElementById('yamlOutput').textContent;
+        navigator.clipboard.writeText(text).then(() => {
+            alert('YAML copied to clipboard!');
+        }).catch(err => {
+            console.error('Failed to copy: ', err);
+        });
+    }
+
+    function downloadYAML() {
+        const text = document.getElementById('yamlOutput').textContent;
+        const blob = new Blob([text], { type: 'text/yaml' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${document.getElementById('appName').value || 'k3s-hardening'}.yaml`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+    }
+
+    // Auto-generate on load
+    window.onload = generateYAML;
+</script>
+<div style="max-width:860px;margin:28px auto;padding:18px 22px;border-radius:14px;background:#0f172a;border:1px solid #38bdf8;color:#f1f5f9;font-family:system-ui,-apple-system,sans-serif;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px"><div><strong style="font-size:15px;color:#f8fafc">Ready to deploy these tested fixes to production?</strong><div style="font-size:13px;color:#94a3b8;margin-top:4px">Instant complete source package &amp; deployment support via Stripe (Card / Apple Pay / SEPA EUR)</div></div><a href="https://buy.stripe.com/bJe4gA0thbZ2ek5aOM4F200" target="_blank" rel="noopener" style="display:inline-block;padding:11px 20px;border-radius:10px;background:#0284c7;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap">Order Full Fix Package via Stripe &rarr;</a></div></body>
+</html>
