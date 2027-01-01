@@ -274,9 +274,9 @@
    yaml += `        uses: actions/cache@v4\n`;
    yaml += `        with:\n`;
    yaml += `          path: ${lang.vendor || 'vendor'}\n`;
-   yaml += `          key: ${{ runner.os }}-${{ langKey }}-${{ cacheOpt === 'full' && lang.lockfile ? lang.lockfile : 'lockfile' }}-${{ hashFiles('**/' + (lang.lockfile || 'package.json')) }}\n`;
+   yaml += `          key: \${{ runner.os }}-${langKey}-${cacheOpt === 'full' && lang.lockfile ? lang.lockfile : 'lockfile'}-\${{ hashFiles('**/${lang.lockfile || 'package.json'}') }}\n`;
    yaml += `          restore-keys: |\n`;
-   yaml += `            ${{ runner.os }}-${{ langKey }}-${{ cacheOpt === 'full' && lang.lockfile ? lang.lockfile : 'lockfile' }}-\n`;
+   yaml += `            \${{ runner.os }}-${langKey}-${cacheOpt === 'full' && lang.lockfile ? lang.lockfile : 'lockfile'}-\n`;
    yaml += `\n`;
   }
 
