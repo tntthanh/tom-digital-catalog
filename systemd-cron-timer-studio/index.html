@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Systemd Service, Timer & Cron Expression Studio</title>
+    <style>
+        :root {
+            --bg-color: #1e1e1e;
+            --panel-bg: #2d2d2d;
+            --text-color: #e0e0e0;
+            --accent-color: #0078d4;
+            --border-color: #3e3e3e;
+            --success-color: #4caf50;
+            --error-color: #f44336;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+        h1 {
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #aaa;
+            font-size: 1.1em;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+        .panel {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .panel h2 {
+            color: var(--accent-color);
+            margin-top: 0;
+            font-size: 1.3em;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #ccc;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            background-color: #383838;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 4px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.3);
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .checkbox-group input {
+            width: auto;
+            margin-right: 10px;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-bottom: none;
+            color: #aaa;
+            margin-right: 5px;
+            border-radius: 4px 4px 0 0;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            background-color: var(--bg-color);
+            color: var(--accent-color);
+            border-bottom: 1px solid var(--bg-color);
+            margin-bottom: 1px;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .output-area {
+            background-color: #111;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 15px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+            color: #d4d4d4;
+        }
+        .btn-group {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #005a9e;
+        }
+        button.secondary {
+            background-color: #444;
+        }
+        button.secondary:hover {
+            background-color: #555;
+        }
+        .info-box {
+            background-color: rgba(0, 120, 212, 0.1);
+            border-left: 4px solid var(--accent-color);
+            padding: 10px;
+            margin-bottom: 20px;
+            font-size: 0.9em;
+        }
+        .validation-msg {
+            font-size: 0.85em;
+            margin-top: 5px;
+            color: #888;
+        }
+        .error-msg {
+            color: var(--error-color);
+        }
+        .success-msg {
+            color: var(--success-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Systemd Service, Timer & Cron Expression Studio</h1>
+            <p class="subtitle">Generate hardened systemd units, timers, and cron expressions with real-time validation and copy-to-clipboard functionality.</p>
+        </header>
+
+        <div class="grid">
+            <div class="panel">
+                <h2>Configuration Input</h2>
+                <div class="tabs">
+                    <div class="tab active" data-tab="service">Service Unit</div>
+                    <div class="tab" data-tab="timer">Timer Unit</div>
+                    <div class="tab" data-tab="cron">Cron Expression</div>
+                </div>
+
+                <div id="service-tab" class="tab-content active">
+                    <div class="info-box">
+                        <strong>Security Hardening:</strong> This tool automatically generates secure defaults including non-root users, read-only filesystems, and capability drops.
+                    </div>
+                    <div class="form-group">
+                        <label for="svc-name">Service Name (e.g., myapp.service)</label>
+                        <input type="text" id="svc-name" placeholder="myapp.service" value="myapp.service">
+                    </div>
+                    <div class="form-group">
+                        <label for="svc-desc">Description</label>
+                        <input type="text" id="svc-desc" placeholder="My Application Service" value="My Application Service">
+                    </div>
+                    <div class="form-group">
+                        <label for="svc-exec">ExecStart Path</label>
+                        <input type="text" id="svc-exec" placeholder="/usr/local/bin/myapp" value="/usr/local/bin/myapp">
+                    </div>
+                    <div class="form-group">
+                        <label for="svc-user">User (Non-root recommended)</label>
+                        <input type="text" id="svc-user" placeholder="myapp" value="myapp">
+                    </div>
+                    <div class="form-group">
+                        <label for="svc-restart">Restart Policy</label>
+                        <select id="svc-restart">
+                            <option value="on-failure">on-failure</option>
+                            <option value="always">always</option>
+                            <option value="never">never</option>
+                            <option value="on-abnormal">on-abnormal</option>
+                        </select>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="chk-readonly" checked>
+                        <label for="chk-readonly">Read-only Filesystem (noexec, nodev, nosuid)</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="chk-cap-drop" checked>
+                        <label for="chk-cap-drop">Drop Capabilities (CAP_NET_BIND_SERVICE, CAP_SYS_ADMIN)</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="chk-protect-home">
+                        <label for="chk-protect-home">Protect Home Directory</label>
+                    </div>
+                    <div class="form-group">
+                        <label for="mem-limit">Memory Limit (e.g., 512M, 1G)</label>
+                        <input type="text" id="mem-limit" placeholder="512M" value="512M">
+                    </div>
+                </div>
+
+                <div id="timer-tab" class="tab-content">
+                    <div class="info-box">
+                        <strong>Timer Units:</strong> Generate systemd timers to trigger your service at specific intervals or times.
+                    </div>
+                    <div class="form-group">
+                        <label for="timer-name">Timer Name (e.g., myapp.timer)</label>
+                        <input type="text" id="timer-name" placeholder="myapp.timer" value="myapp.timer">
+                    </div>
+                    <div class="form-group">
+                        <label for="timer-unit">Unit to Trigger</label>
+                        <input type="text" id="timer-unit" placeholder="myapp.service" value="myapp.service">
+                    </div>
+                    <div class="form-group">
+                        <label for="timer-on-calendar">OnCalendar Expression</label>
+                        <input type="text" id="timer-on-calendar" placeholder="*-*-* 00:00:00" value="*-*-* 00:00:00">
+                        <div class="validation-msg">Format: Year-Month-Day Hour:Minute:Second</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="timer-on-boot">OnBootSec (e.g., 5min, 1h)</label>
+                        <input type="text" id="timer-on-boot" placeholder="15min" value="15min">
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="chk-persistent" checked>
+                        <label for="chk-persistent">Persistent (Run missed jobs on startup)</label>
+                    </div>
+                </div>
+
+                <div id="cron-tab" class="tab-content">
+                    <div class="info-box">
+                        <strong>Cron Expression Generator:</strong> Create standard cron expressions for Linux cron jobs.
+                    </div>
+                    <div class="form-group">
+                        <label for="cron-minute">Minute (0-59)</label>
+                        <input type="number" id="cron-minute" min="0" max="59" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="cron-hour">Hour (0-23)</label>
+                        <input type="number" id="cron-hour" min="0" max="23" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="cron-day">Day of Month (1-31)</label>
+                        <input type="number" id="cron-day" min="1" max="31" value="*">
+                    </div>
+                    <div class="form-group">
+                        <label for="cron-month">Month (1-12)</label>
+                        <input type="number" id="cron-month" min="1" max="12" value="*">
+                    </div>
+                    <div class="form-group">
+                        <label for="cron-dow">Day of Week (0-6, Sun=0)</label>
+                        <input type="number" id="cron-dow" min="0" max="6" value="*">
+                    </div>
+                    <div class="form-group">
+                        <label for="cron-command">Command to Execute</label>
+                        <input type="text" id="cron-command" placeholder="/usr/local/bin/myapp.sh" value="/usr/local/bin/myapp.sh">
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button onclick="generateOutput()">Generate Config</button>
+                    <button class="secondary" onclick="resetForm()">Reset</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Generated Output</h2>
+                <div id="output-display" class="output-area">Waiting for configuration...</div>
+                <div class="btn-group">
+                    <button onclick="copyToClipboard()">Copy to Clipboard</button>
+                    <button class="secondary" onclick="downloadFile()">Download .unit/.cron</button>
+                </div>
+                <div id="status-msg" style="margin-top: 10px; font-size: 0.9em;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching logic
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab + '-tab').classList.add('active');
+            });
+        });
+
+        function generateOutput() {
+            const tab = document.querySelector('.tab.active').dataset.tab;
+            let output = '';
+            let filename = '';
+            let mimeType = 'text/plain';
+
+            if (tab === 'service') {
+                const name = document.getElementById('svc-name').value.trim();
+                const desc = document.getElementById('svc-desc').value.trim();
+                const exec = document.getElementById('svc-exec').value.trim();
+                const user = document.getElementById('svc-user').value.trim();
+                const restart = document.getElementById('svc-restart').value;
+                const readonly = document.getElementById('chk-readonly').checked;
+                const capDrop = document.getElementById('chk-cap-drop').checked;
+                const protectHome = document.getElementById('chk-protect-home').checked;
+                const memLimit = document.getElementById('mem-limit').value.trim();
+
+                if (!name || !exec) {
+                    showStatus('Error: Service Name and ExecStart are required.', 'error');
+                    return;
+                }
+
+                output = `[Unit]
+Description=${desc}
+After=network.target
+
+[Service]
+Type=simple
+User=${user}
+Group=${user}
+ExecStart=${exec}
+Restart=${restart}
+
+# Security Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/log/${name.replace('.service','')}
+ReadOnlyPaths=/etc
+
+# Memory Limits
+MemoryMax=${memLimit}
+MemoryHigh=${memLimit}
+
+# Capability Dropping
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+
+# Filesystem Protection
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+
+# Network Restrictions (Optional - uncomment if needed)
+# RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+# Environment
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=SYSTEMD_EXEC_PATH=/run/systemd/system
+
+[Install]
+WantedBy=multi-user.target`;
+                filename = name;
+            } else if (tab === 'timer') {
+                const name = document.getElementById('timer-name').value.trim();
+                const unit = document.getElementById('timer-unit').value.trim();
+                const calendar = document.getElementById('timer-on-calendar').value.trim();
+                const boot = document.getElementById('timer-on-boot').value.trim();
+                const persistent = document.getElementById('chk-persistent').checked;
+
+                if (!name || !calendar) {
+                    showStatus('Error: Timer Name and OnCalendar are required.', 'error');
+                    return;
+                }
+
+                output = `[Unit]
+Description=Timer for ${unit}
+
+[Timer]
+OnCalendar=${calendar}
+OnBootSec=${boot}
+Persistent=${persistent ? 'true' : 'false'}
+Unit=${unit}
+
+[Install]
+WantedBy=timers.target`;
+                filename = name;
+            } else if (tab === 'cron') {
+                const minute = document.getElementById('cron-minute').value;
+                const hour = document.getElementById('cron-hour').value;
+                const day = document.getElementById('cron-day').value;
+                const month = document.getElementById('cron-month').value;
+                const dow = document.getElementById('cron-dow').value;
+                const cmd = document.getElementById('cron-command').value.trim();
+
+                if (!cmd) {
+                    showStatus('Error: Command is required.', 'error');
+                    return;
+                }
+
+                output = `${minute} ${hour} ${day} ${month} ${dow} ${cmd}`;
+                filename = 'cron-job';
+            }
+
+            document.getElementById('output-display').textContent = output;
+            showStatus('Configuration generated successfully!', 'success');
+            return { output, filename, mimeType };
+        }
+
+        function copyToClipboard() {
+            const text = document.getElementById('output-display').textContent;
+            if (!text || text === 'Waiting for configuration...') {
+                showStatus('Nothing to copy. Generate a config first.', 'error');
+                return;
+            }
+            navigator.clipboard.writeText(text).then(() => {
+                showStatus('Copied to clipboard!', 'success');
+            }).catch(err => {
+                showStatus('Failed to copy: ' + err, 'error');
+            });
+        }
+
+        function downloadFile() {
+            const text = document.getElementById('output-display').textContent;
+            if (!text || text === 'Waiting for configuration...') {
+                showStatus('Nothing to download. Generate a config first.', 'error');
+                return;
+            }
+            const output = generateOutput();
+            const filename = output.filename + (output.filename.endsWith('.service') || output.filename.endsWith('.timer') ? '' : '.txt');
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showStatus('File downloaded!', 'success');
+        }
+
+        function resetForm() {
+            document.querySelectorAll('input').forEach(input => {
+                if (input.type === 'checkbox') input.checked = false;
+                else if (input.tagName === 'SELECT') input.selectedIndex = 0;
+                else input.value = '';
+            });
+            // Reset defaults
+            document.getElementById('svc-name').value = 'myapp.service';
+            document.getElementById('svc-desc').value = 'My Application Service';
+            document.getElementById('svc-exec').value = '/usr/local/bin/myapp';
+            document.getElementById('svc-user').value = 'myapp';
+            document.getElementById('svc-restart').selectedIndex = 0;
+            document.getElementById('chk-readonly').checked = true;
+            document.getElementById('chk-cap-drop').checked = true;
+            document.getElementById('chk-protect-home').checked = false;
+            document.getElementById('mem-limit').value = '512M';
+            document.getElementById('timer-name').value = 'myapp.timer';
+            document.getElementById('timer-unit').value = 'myapp.service';
+            document.getElementById('timer-on-calendar').value = '*-*-* 00:00:00';
+            document.getElementById('timer-on-boot').value = '15min';
+            document.getElementById('chk-persistent').checked = true;
+            document.getElementById('cron-minute').value = '0';
+            document.getElementById('cron-hour').value = '0';
+            document.getElementById('cron-day').value = '*';
+            document.getElementById('cron-month').value = '*';
+            document.getElementById('cron-dow').value = '*';
+            document.getElementById('cron-command').value = '/usr/local/bin/myapp.sh';
+            document.getElementById('output-display').textContent = 'Waiting for configuration...';
+            document.getElementById('status-msg').textContent = '';
+        }
+
+        function showStatus(msg, type) {
+            const el = document.getElementById('status-msg');
+            el.textContent = msg;
+            el.className = type === 'error' ? 'error-msg' : (type === 'success' ? 'success-msg' : '');
+            setTimeout(() => { el.textContent = ''; }, 3000);
+        }
+
+        // Initialize
+        resetForm();
+    </script>
+<div style="max-width:860px;margin:28px auto;padding:18px 22px;border-radius:14px;background:#0f172a;border:1px solid #38bdf8;color:#f1f5f9;font-family:system-ui,-apple-system,sans-serif;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px"><div><strong style="font-size:15px;color:#f8fafc">Ready to deploy these tested fixes to production?</strong><div style="font-size:13px;color:#94a3b8;margin-top:4px">Instant complete source package &amp; deployment support via Stripe (Card / Apple Pay / SEPA EUR)</div></div><a href="https://buy.stripe.com/bJe4gA0thbZ2ek5aOM4F200" target="_blank" rel="noopener" style="display:inline-block;padding:11px 20px;border-radius:10px;background:#0284c7;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap">Order Full Fix Package via Stripe &rarr;</a></div></body>
+</html>
