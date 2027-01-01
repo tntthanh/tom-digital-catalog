@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON-LD Schema & OpenGraph SEO Studio</title>
+    <style>
+        :root {
+            --bg-color: #1e1e1e;
+            --text-color: #e0e0e0;
+            --accent-color: #00d4ff;
+            --border-color: #333;
+            --input-bg: #2d2d2d;
+            --success-color: #00ff9d;
+            --error-color: #ff4d4d;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        h1, h2, h3 {
+            color: var(--accent-color);
+        }
+        .panel {
+            background-color: #252525;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #ccc;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+        button {
+            margin-top: 20px;
+            padding: 12px 24px;
+            background-color: var(--accent-color);
+            color: #000;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #00b8e6;
+        }
+        .code-block {
+            background-color: #111;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            border: 1px solid var(--border-color);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .tab-btn {
+            background-color: #333;
+            color: #ccc;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px 4px 0 0;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .tab-btn.active {
+            background-color: var(--accent-color);
+            color: #000;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .preview-card {
+            background-color: #fff;
+            color: #000;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .preview-card h1 { color: #333; }
+        .preview-card p { color: #555; }
+        .copy-btn {
+            background-color: #444;
+            color: #fff;
+            margin-top: 10px;
+            font-size: 14px;
+            padding: 8px 16px;
+        }
+        .copy-btn:hover {
+            background-color: #555;
+        }
+        .success-msg {
+            color: var(--success-color);
+            margin-top: 10px;
+            font-weight: bold;
+            display: none;
+        }
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="panel">
+            <h1>JSON-LD Schema & OpenGraph SEO Studio</h1>
+            <p>Generate production-ready Schema.org JSON-LD and OpenGraph meta tags for your website. Supports SoftwareApplication, SaaS, FAQ, and Product types.</p>
+            
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('software')">Software App</button>
+                <button class="tab-btn" onclick="switchTab('product')">Product</button>
+                <button class="tab-btn" onclick="switchTab('faq')">FAQ Page</button>
+            </div>
+
+            <div id="software" class="tab-content active">
+                <label>Application Name</label>
+                <input type="text" id="app-name" placeholder="e.g. CloudMonitor Pro">
+                
+                <label>Application Description</label>
+                <textarea id="app-desc" rows="3" placeholder="A brief description of your software..."></textarea>
+                
+                <label>Application URL</label>
+                <input type="url" id="app-url" placeholder="https://example.com">
+                
+                <label>Operating System (Optional)</label>
+                <input type="text" id="app-os" placeholder="e.g. Web, Windows, iOS">
+                
+                <label>Price (Optional)</label>
+                <input type="text" id="app-price" placeholder="e.g. $19.99 or Free">
+                
+                <label>Category (Optional)</label>
+                <select id="app-category">
+                    <option value="">Select Category...</option>
+                    <option value="Business">Business</option>
+                    <option value="DeveloperTools">Developer Tools</option>
+                    <option value="Education">Education</option>
+                    <option value="Entertainment">Entertainment</option>
+                    <option value="Finance">Finance</option>
+                    <option value="Healthcare">Healthcare</option>
+                    <option value="Lifestyle">Lifestyle</option>
+                    <option value="Medical">Medical</option>
+                    <option value="News">News</option>
+                    <option value="Photography">Photography</option>
+                    <option value="Productivity">Productivity</option>
+                    <option value="SocialNetworking">Social Networking</option>
+                    <option value="Sports">Sports</option>
+                    <option value="Travel">Travel</option>
+                </select>
+            </div>
+
+            <div id="product" class="tab-content">
+                <label>Product Name</label>
+                <input type="text" id="prod-name" placeholder="e.g. Ergonomic Office Chair">
+                
+                <label>Product Description</label>
+                <textarea id="prod-desc" rows="3" placeholder="Detailed product description..."></textarea>
+                
+                <label>Product URL</label>
+                <input type="url" id="prod-url" placeholder="https://example.com/product">
+                
+                <label>Brand Name</label>
+                <input type="text" id="prod-brand" placeholder="e.g. ComfortCorp">
+                
+                <label>Price</label>
+                <input type="text" id="prod-price" placeholder="e.g. 199.99">
+                
+                <label>Currency</label>
+                <input type="text" id="prod-currency" placeholder="e.g. USD">
+                
+                <label>Availability</label>
+                <select id="prod-avail">
+                    <option value="InStock">In Stock</option>
+                    <option value="OutOfStock">Out of Stock</option>
+                    <option value="PreOrder">Pre Order</option>
+                    <option value="SoldOut">Sold Out</option>
+                </select>
+            </div>
+
+            <div id="faq" class="tab-content">
+                <label>Page Title</label>
+                <input type="text" id="faq-title" placeholder="e.g. Frequently Asked Questions">
+                
+                <label>Page URL</label>
+                <input type="url" id="faq-url" placeholder="https://example.com/faq">
+                
+                <label>FAQ Question 1</label>
+                <input type="text" id="faq-q1" placeholder="What is your return policy?">
+                <label>FAQ Answer 1</label>
+                <textarea id="faq-a1" rows="2" placeholder="You can return items within 30 days..."></textarea>
+                
+                <label>FAQ Question 2</label>
+                <input type="text" id="faq-q2" placeholder="Do you offer international shipping?">
+                <label>FAQ Answer 2</label>
+                <textarea id="faq-a2" rows="2" placeholder="Yes, we ship worldwide..."></textarea>
+            </div>
+
+            <button onclick="generateSchema()">Generate Schema & Meta Tags</button>
+            <div id="success-msg" class="success-msg">Schema generated successfully!</div>
+        </div>
+
+        <div class="panel">
+            <h2>Live Preview & Output</h2>
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchOutput('json')">JSON-LD</button>
+                <button class="tab-btn" onclick="switchOutput('og')">OpenGraph Meta</button>
+            </div>
+            
+            <div id="json-output" class="tab-content active">
+                <h3>JSON-LD Script</h3>
+                <div class="code-block" id="json-code">// Select a tab and fill the form to generate JSON-LD...</div>
+                <button class="copy-btn" onclick="copyToClipboard('json-code')">Copy JSON-LD</button>
+            </div>
+            
+            <div id="og-output" class="tab-content">
+                <h3>OpenGraph & Twitter Meta Tags</h3>
+                <div class="code-block" id="og-code">// Select a tab and fill the form to generate OpenGraph tags...</div>
+                <button class="copy-btn" onclick="copyToClipboard('og-code')">Copy Meta Tags</button>
+            </div>
+
+            <div class="preview-card">
+                <h3>Visual Preview</h3>
+                <div id="visual-preview">
+                    <p>Fill the form to see a live preview of how your structured data will look.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 'software';
+        let currentOutput = 'json';
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            document.querySelector(`button[onclick="switchTab('${tab}')"]`).classList.add('active');
+            generateSchema();
+        }
+
+        function switchOutput(output) {
+            currentOutput = output;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(output + '-output').classList.add('active');
+            document.querySelector(`button[onclick="switchOutput('${output}')"]`).classList.add('active');
+        }
+
+        function getFormData() {
+            if (currentTab === 'software') {
+                return {
+                    type: 'SoftwareApplication',
+                    name: document.getElementById('app-name').value || 'Unknown App',
+                    description: document.getElementById('app-desc').value || 'No description provided.',
+                    url: document.getElementById('app-url').value || window.location.href,
+                    operatingSystem: document.getElementById('app-os').value || null,
+                    price: document.getElementById('app-price').value || null,
+                    category: document.getElementById('app-category').value || null
+                };
+            } else if (currentTab === 'product') {
+                return {
+                    type: 'Product',
+                    name: document.getElementById('prod-name').value || 'Unknown Product',
+                    description: document.getElementById('prod-desc').value || 'No description provided.',
+                    url: document.getElementById('prod-url').value || window.location.href,
+                    brand: document.getElementById('prod-brand').value || null,
+                    price: document.getElementById('prod-price').value || null,
+                    currency: document.getElementById('prod-currency').value || 'USD',
+                    availability: document.getElementById('prod-avail').value || 'InStock'
+                };
+            } else if (currentTab === 'faq') {
+                return {
+                    type: 'FAQPage',
+                    headline: document.getElementById('faq-title').value || 'FAQ',
+                    url: document.getElementById('faq-url').value || window.location.href,
+                    question1: document.getElementById('faq-q1').value || 'What is your return policy?',
+                    answer1: document.getElementById('faq-a1').value || 'You can return items within 30 days.',
+                    question2: document.getElementById('faq-q2').value || 'Do you offer international shipping?',
+                    answer2: document.getElementById('faq-a2').value || 'Yes, we ship worldwide.'
+                };
+            }
+            return {};
+        }
+
+        function generateSchema() {
+            const data = getFormData();
+            let jsonLd = '';
+            let ogTags = '';
+            let visualHtml = '';
+
+            if (data.type === 'SoftwareApplication') {
+                jsonLd = JSON.stringify({
+                    "@context": "https://schema.org",
+                    "@type": "SoftwareApplication",
+                    "name": data.name,
+                    "description": data.description,
+                    "url": data.url,
+                    "operatingSystem": data.operatingSystem,
+                    "applicationCategory": data.category,
+                    "offers": data.price ? {
+                        "@type": "Offer",
+                        "price": data.price,
+                        "priceCurrency": "USD"
+                    } : null
+                }, null, 2);
+
+                ogTags = `<meta property="og:type" content="software.application">
+<meta property="og:title" content="${data.name}">
+<meta property="og:description" content="${data.description}">
+<meta property="og:url" content="${data.url}">
+<meta property="og:site_name" content="${data.name}">
+<script type="application/ld+json">
+${jsonLd}
+</script>`;
+
+                visualHtml = `<h1>${data.name}</h1><p>${data.description}</p><p>Category: ${data.category || 'N/A'}</p><p>Price: ${data.price || 'Free'}</p>`;
+            } else if (data.type === 'Product') {
+                jsonLd = JSON.stringify({
+                    "@context": "https://schema.org",
+                    "@type": "Product",
+                    "name": data.name,
+                    "description": data.description,
+                    "url": data.url,
+                    "brand": data.brand ? { "@type": "Brand", "name": data.brand } : null,
+                    "offers": {
+                        "@type": "Offer",
+                        "url": data.url,
+                        "price": data.price,
+                        "priceCurrency": data.currency,
+                        "availability": data.availability
+                    }
+                }, null, 2);
+
+                ogTags = `<meta property="og:type" content="product">
+<meta property="og:title" content="${data.name}">
+<meta property="og:description" content="${data.description}">
+<meta property="og:url" content="${data.url}">
+<meta property="og:price:amount" content="${data.price}">
+<meta property="og:price:currency" content="${data.currency}">
+<script type="application/ld+json">
+${jsonLd}
+</script>`;
+
+                visualHtml = `<h1>${data.name}</h1><p>${data.description}</p><p>Brand: ${data.brand || 'Unknown'}</p><p>Price: ${data.price} ${data.currency}</p><p>Status: ${data.availability}</p>`;
+            } else if (data.type === 'FAQPage') {
+                jsonLd = JSON.stringify({
+                    "@context": "https://schema.org",
+                    "@type": "FAQPage",
+                    "mainEntity": [
+                        {
+                            "@type": "Question",
+                            "name": data.question1,
+                            "acceptedAnswer": {
+                                "@type": "Answer",
+                                "text": data.answer1
+                            }
+                        },
+                        {
+                            "@type": "Question",
+                            "name": data.question2,
+                            "acceptedAnswer": {
+                                "@type": "Answer",
+                                "text": data.answer2
+                            }
+                        }
+                    ]
+                }, null, 2);
+
+                ogTags = `<meta property="og:type" content="website">
+<meta property="og:title" content="${data.headline}">
+<meta property="og:url" content="${data.url}">
+<script type="application/ld+json">
+${jsonLd}
+</script>`;
+
+                visualHtml = `<h1>${data.headline}</h1><ul><li><strong>Q:</strong> ${data.question1}<br><strong>A:</strong> ${data.answer1}</li><li><strong>Q:</strong> ${data.question2}<br><strong>A:</strong> ${data.answer2}</li></ul>`;
+            }
+
+            document.getElementById('json-code').textContent = jsonLd || '// No data generated';
+            document.getElementById('og-code').textContent = ogTags || '// No data generated';
+            document.getElementById('visual-preview').innerHTML = visualHtml;
+            document.getElementById('success-msg').style.display = 'block';
+            setTimeout(() => { document.getElementById('success-msg').style.display = 'none'; }, 3000);
+        }
+
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copied to clipboard!');
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+            });
+        }
+
+        // Initialize with default values
+        window.onload = function() {
+            generateSchema();
+        };
+    </script>
+<div style="max-width:860px;margin:28px auto;padding:18px 22px;border-radius:14px;background:#0f172a;border:1px solid #38bdf8;color:#f1f5f9;font-family:system-ui,-apple-system,sans-serif;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px"><div><strong style="font-size:15px;color:#f8fafc">Ready to deploy these tested fixes to production?</strong><div style="font-size:13px;color:#94a3b8;margin-top:4px">Instant complete source package &amp; deployment support via Stripe (Card / Apple Pay / SEPA EUR)</div></div><a href="https://buy.stripe.com/bJe4gA0thbZ2ek5aOM4F200" target="_blank" rel="noopener" style="display:inline-block;padding:11px 20px;border-radius:10px;background:#0284c7;color:#fff;font-weight:700;text-decoration:none;white-space:nowrap">Order Full Fix Package via Stripe &rarr;</a></div></body>
+</html>
