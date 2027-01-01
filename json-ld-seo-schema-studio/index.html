@@ -354,7 +354,7 @@
 <meta property="og:site_name" content="${data.name}">
 <script type="application/ld+json">
 ${jsonLd}
-</script>`;
+<\/script>`;
 
                 visualHtml = `<h1>${data.name}</h1><p>${data.description}</p><p>Category: ${data.category || 'N/A'}</p><p>Price: ${data.price || 'Free'}</p>`;
             } else if (data.type === 'Product') {
@@ -382,7 +382,7 @@ ${jsonLd}
 <meta property="og:price:currency" content="${data.currency}">
 <script type="application/ld+json">
 ${jsonLd}
-</script>`;
+<\/script>`;
 
                 visualHtml = `<h1>${data.name}</h1><p>${data.description}</p><p>Brand: ${data.brand || 'Unknown'}</p><p>Price: ${data.price} ${data.currency}</p><p>Status: ${data.availability}</p>`;
             } else if (data.type === 'FAQPage') {
@@ -414,7 +414,7 @@ ${jsonLd}
 <meta property="og:url" content="${data.url}">
 <script type="application/ld+json">
 ${jsonLd}
-</script>`;
+<\/script>`;
 
                 visualHtml = `<h1>${data.headline}</h1><ul><li><strong>Q:</strong> ${data.question1}<br><strong>A:</strong> ${data.answer1}</li><li><strong>Q:</strong> ${data.question2}<br><strong>A:</strong> ${data.answer2}</li></ul>`;
             }
