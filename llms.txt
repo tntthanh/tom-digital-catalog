@@ -1,0 +1,7 @@
+# Renata IT Services (renatasvc.com)
+
+> Production Web Security Headers, Schema.org JSON-LD SEO, llms.txt AI-Search Readiness, and 100%-Local ARM64 Edge AI Systems.
+
+- [Compliance Fix Generator & Stripe Checkout](https://renatasvc.com/)
+- [2026 Edge-AI & Google Gemma-4 Fog Cluster Archive](https://renatasvc.com/2026-archive/)
+- [TOM Fog Cluster Open-Source Repository](https://github.com/tntthanh/tom-fog-cluster)
