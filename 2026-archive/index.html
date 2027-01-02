@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>2026 Edge-AI &amp; Google Gemma-4 Fog Archive // Renata IT Services</title>
+  <meta name="description" content="Interactive 2026 engineering archive: building a 3-node ARM64 K3s High-Availability Fog Cluster powered locally by Google Gemma 4 26B-A4B.">
+  <link rel="canonical" href="https://renatasvc.com/2026-archive/">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"2026 Edge-AI & Google Gemma-4 Fog Archive","url":"https://renatasvc.com/2026-archive/","applicationCategory":"DeveloperApplication","author":{"@type":"Organization","name":"Renata IT Services","url":"https://renatasvc.com/"}}
+  </script>
+  <style>
+    :root{--bg:#04111f;--card:rgba(9,27,48,.88);--line:rgba(56,189,248,.26);--txt:#e6f4ff;--mut:#8fb0cc;--cyan:#00e5ff;--em:#34d399;--amb:#fbbf24}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;background:radial-gradient(circle at 50% 0%,#0b2e52,var(--bg) 62%);color:var(--txt);min-height:100vh;padding:28px 18px 64px}
+    .wrap{max-width:1160px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+    .hero{display:grid;grid-template-columns:1.2fr .9fr;gap:20px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+    @media(max-width:860px){.hero{grid-template-columns:1fr}}
+    .pill{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:rgba(0,229,255,.13);border:1px solid var(--line);color:var(--cyan);font-size:11.5px;font-weight:700;letter-spacing:.06em;margin-bottom:12px}
+    h1{font-size:clamp(26px,3.4vw,38px);line-height:1.15;letter-spacing:-.02em;margin-bottom:10px}
+    .sub{color:var(--mut);font-size:14.5px;line-height:1.55;margin-bottom:18px}
+    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px}
+    .kpi{background:rgba(3,14,26,.75);border:1px solid rgba(56,189,248,.18);border-radius:12px;padding:12px}
+    .kpi-v{font-size:21px;font-weight:800;color:var(--cyan)}
+    .kpi-l{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-top:3px}
+    .orb-box{display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(2,10,20,.8);border:1px solid rgba(0,229,255,.22);border-radius:16px;padding:12px;position:relative}
+    canvas{max-width:100%;height:auto}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+    .phdr{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    h2{font-size:18px;letter-spacing:-.01em}
+    .filters{display:flex;gap:8px;flex-wrap:wrap}
+    button,.btn{padding:8px 14px;border-radius:9px;border:1px solid var(--line);background:rgba(6,24,44,.9);color:var(--txt);font-size:12.5px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+    button.active,.btn.primary{background:linear-gradient(135deg,#0284c7,#00c6ff);border-color:#38bdf8;color:#fff}
+    input,select{padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:#030e1a;color:var(--txt);font-size:13px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+    .mcard{background:rgba(3,14,26,.82);border:1px solid rgba(56,189,248,.2);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+    .mtop{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--cyan)}
+    .mtitle{font-size:15.5px;font-weight:700}
+    .mdesc{font-size:13px;color:var(--mut);line-height:1.5;flex:1}
+    .mmet{font-size:12px;color:var(--em);font-weight:700;padding-top:8px;border-top:1px solid rgba(56,189,248,.14)}
+    table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+    th,td{text-align:left;padding:10px 8px;border-bottom:1px solid rgba(56,189,248,.14)}
+    th{color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+    .win{color:var(--em);font-weight:800}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <span class="pill">2026 ENGINEERING TIME CAPSULE &middot; POWERED BY GOOGLE GEMMA 4 26B-A4B</span>
+        <h1>Year in Review: Building a 100%-Local ARM64 Fog AI Cluster</h1>
+        <p class="sub">An interactive 2026 engineering archive exploring our transition from cloud API lock-in to a self-healing 3-node ARM64 K3s Fog Cluster (Raspberry Pi 5 + Pi 4 + Jetson Orin) paired with local Apple Silicon MLX running <strong>Google Gemma 4 26B-A4B</strong>.</p>
+        <div class="kpis">
+          <div class="kpi"><div class="kpi-v">51.3 tok/s</div><div class="kpi-l">Gemma-4-26B Coding</div></div>
+          <div class="kpi"><div class="kpi-v">4 / 4</div><div class="kpi-l">Benchmark Pass Rate</div></div>
+          <div class="kpi"><div class="kpi-v">3 Nodes</div><div class="kpi-l">ARM64 K3s HA Quorum</div></div>
+          <div class="kpi"><div class="kpi-v" id="gh-repos-kpi">Live</div><div class="kpi-l">Public GitHub Repos</div></div>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn primary" href="https://github.com/tntthanh/tom-fog-cluster" target="_blank" rel="noopener">View Open-Source Fog Repo &#x2197;</a>
+          <a class="btn" href="https://github.com/tntthanh/tom-digital-catalog/tree/main/2026-archive" target="_blank" rel="noopener">Archive Source &amp; Unit Tests &#x2197;</a>
+          <button type="button" id="btn-export-capsule">Download 2027 Time-Capsule PNG</button>
+        </div>
+      </div>
+      <div class="orb-box">
+        <canvas id="constellation" width="380" height="270"></canvas>
+        <div style="font-size:11.5px;color:var(--mut);margin-top:6px">Interactive 2026 Orbital Topology (Move cursor to steer)</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="phdr">
+        <h2>1. Interactive 2026 Architecture Milestones</h2>
+        <div class="filters" id="cat-filters">
+          <button class="active" data-cat="all">All (4)</button>
+          <button data-cat="google-ai">Google Gemma 4</button>
+          <button data-cat="hardware">ARM64 Hardware</button>
+          <button data-cat="resilience">HA &amp; Vault</button>
+          <button data-cat="gitops">GitOps &amp; SSO</button>
+          <input id="q-search" type="search" placeholder="Filter milestones (e.g. Gemma, Jetson)...">
+        </div>
+      </div>
+      <div class="grid" id="milestones-grid"></div>
+    </section>
+
+    <section class="panel">
+      <div class="phdr">
+        <h2>2. Google Gemma 4 26B-A4B vs Local 24GB Multimodal Alternatives (32K TurboQuant Benchmark)</h2>
+        <span style="font-size:12px;color:var(--em);font-weight:700">Measured Live on 24GB Unified Memory (4-bit MLX + TurboQuant KV)</span>
+      </div>
+      <table>
+        <thead><tr><th>Model</th><th>Architecture</th><th>Cold Load</th><th>Avg Speed</th><th>Coding Speed</th><th>4-Gate Suite</th></tr></thead>
+        <tbody id="bench-tbody"></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <div class="phdr">
+        <h2>3. Live GitHub Activity Feed (@tntthanh)</h2>
+        <a class="btn" href="https://renatasvc.com/" rel="noopener">&larr; Renata IT Services Compliance Hub</a>
+      </div>
+      <div class="grid" id="gh-grid"><div class="mdesc">Fetching live public repositories from GitHub API...</div></div>
+    </section>
+  </div>
+
+  <script type="module">
+    import { GEMMA4_BENCHMARKS, ARCHIVE_2026_MILESTONES, filterMilestones } from "./archive_core.mjs";
+
+    let activeCat = "all";
+    const grid = document.getElementById("milestones-grid");
+    const qInp = document.getElementById("q-search");
+
+    function renderMilestones() {
+      const items = filterMilestones(ARCHIVE_2026_MILESTONES, activeCat, qInp.value);
+      grid.innerHTML = items.map(m => `
+        <article class="mcard">
+          <div class="mtop"><span>${m.month}</span><span>${m.category.toUpperCase()}</span></div>
+          <div class="mtitle">${m.title}</div>
+          <p class="mdesc">${m.summary}</p>
+          <div class="mmet">${m.metric}</div>
+        </article>`).join("");
+    }
+
+    document.querySelectorAll("#cat-filters button").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#cat-filters button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCat = btn.dataset.cat;
+        renderMilestones();
+      };
+    });
+    qInp.oninput = renderMilestones;
+    renderMilestones();
+
+    document.getElementById("bench-tbody").innerHTML = GEMMA4_BENCHMARKS.map(b => `
+      <tr class="${b.winner ? "win" : ""}">
+        <td>${b.id} ${b.winner ? "★ WINNER" : ""}</td>
+        <td>${b.params}</td>
+        <td>${b.loadSec}s</td>
+        <td>${b.avgTokPerSec} tok/s</td>
+        <td>${b.codingTokPerSec} tok/s</td>
+        <td>${b.testsPassed}</td>
+      </tr>`).join("");
+
+    fetch("https://api.github.com/users/tntthanh/repos?sort=updated&per_page=6")
+      .then(r => r.json())
+      .then(repos => {
+        if (!Array.isArray(repos)) return;
+        document.getElementById("gh-repos-kpi").textContent = String(repos.length) + "+ Active";
+        document.getElementById("gh-grid").innerHTML = repos.slice(0, 6).map(r => `
+          <article class="mcard">
+            <div class="mtop"><span>${r.language || "Systems"}</span><span>Updated ${String(r.pushed_at || "").slice(0, 10)}</span></div>
+            <div class="mtitle"><a href="${r.html_url}" target="_blank" rel="noopener" style="color:var(--txt)">${r.name} &#x2197;</a></div>
+            <p class="mdesc">${r.description || "Open-source edge AI, K3s GitOps, and developer compliance infrastructure."}</p>
+            <div class="mmet">&#9733; ${r.stargazers_count} &middot; Forks: ${r.forks_count}</div>
+          </article>`).join("");
+      }).catch(() => {});
+
+    // Interactive Orbital Constellation Canvas
+    const cv = document.getElementById("constellation");
+    const ctx = cv.getContext("2d");
+    let mx = 0, my = 0, t = 0;
+    cv.onmousemove = e => { const r = cv.getBoundingClientRect(); mx = (e.clientX - r.left - cv.width/2) * 0.04; my = (e.clientY - r.top - cv.height/2) * 0.04; };
+    const nodes = [
+      { label: "Gemma-4-26B", r: 0, speed: 0, color: "#00e5ff", size: 15 },
+      { label: "RPi 5 Control", r: 62, speed: 0.018, color: "#34d399", size: 7 },
+      { label: "RPi 4 HA", r: 92, speed: -0.013, color: "#38bdf8", size: 6 },
+      { label: "Jetson Orin GPU", r: 120, speed: 0.011, color: "#fbbf24", size: 8 }
+    ];
+    function draw() {
+      t += 1;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      const cx = cv.width / 2 + mx, cy = cv.height / 2 + my;
+      nodes.forEach((n, i) => {
+        if (n.r > 0) {
+          ctx.beginPath(); ctx.arc(cx, cy, n.r, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(56,189,248,0.2)"; ctx.stroke();
+        }
+        const ang = t * n.speed + i * 1.7;
+        const x = cx + Math.cos(ang) * n.r, y = cy + Math.sin(ang) * n.r * 0.68;
+        ctx.beginPath(); ctx.arc(x, y, n.size, 0, Math.PI * 2);
+        ctx.fillStyle = n.color; ctx.shadowBlur = 14; ctx.shadowColor = n.color; ctx.fill(); ctx.shadowBlur = 0;
+        ctx.fillStyle = "#cfe9ff"; ctx.font = "11px sans-serif"; ctx.fillText(n.label, x + n.size + 5, y + 4);
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    document.getElementById("btn-export-capsule").onclick = () => {
+      const out = document.createElement("canvas");
+      out.width = 900; out.height = 460;
+      const g = out.getContext("2d");
+      g.fillStyle = "#041324"; g.fillRect(0, 0, 900, 460);
+      g.strokeStyle = "#00e5ff"; g.lineWidth = 3; g.strokeRect(20, 20, 860, 420);
+      g.fillStyle = "#00e5ff"; g.font = "bold 16px sans-serif"; g.fillText("2026 -> 2027 ENGINEERING TIME CAPSULE // RENATASVC.COM", 48, 68);
+      g.fillStyle = "#ffffff"; g.font = "bold 32px sans-serif"; g.fillText("100%-Local ARM64 Fog Cluster + Google Gemma 4 26B", 48, 122);
+      g.fillStyle = "#94a3b8"; g.font = "18px sans-serif";
+      g.fillText("• 3-Node K3s HA Pool: Raspberry Pi 5 + Raspberry Pi 4 + Jetson Orin Nano GPU", 48, 185);
+      g.fillText("• Local Brain: Google Gemma 4 26B-A4B (51.3 tok/s coding, 32K TurboQuant KV)", 48, 225);
+      g.fillText("• 2027 Goal: Open-Source Edge Sovereignty & Autonomous Zero-Cloud-Lock-In AI", 48, 265);
+      g.fillStyle = "#34d399"; g.font = "bold 18px monospace"; g.fillText("https://renatasvc.com/2026-archive/", 48, 385);
+      const a = document.createElement("a"); a.download = "2026-gemma4-fog-time-capsule.png"; a.href = out.toDataURL("image/png"); a.click();
+    };
+  </script>
+</body>
+</html>
